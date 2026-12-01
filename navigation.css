@@ -1,0 +1,17 @@
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+
+  header .brand { view-transition-name: workshop-brand; }
+  ::view-transition-old(root) { animation: none; }
+  ::view-transition-new(root) {
+    animation: enter-workshop 270ms cubic-bezier(.22,.74,.18,1) both;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-group(workshop-brand) { animation-duration: 270ms; }
+  ::view-transition-old(workshop-brand) { animation: none; opacity: 0; }
+  ::view-transition-new(workshop-brand) { animation: none; mix-blend-mode: normal; }
+  @keyframes enter-workshop {
+    from { clip-path: inset(0 0 90% 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+}
