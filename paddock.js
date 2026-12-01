@@ -76,3 +76,44 @@ if (guideLinks.length) {
   window.addEventListener('resize', scheduleMark);
   scheduleMark();
 }
+
+const stageStory = document.querySelector('.stage-story');
+if (stageStory) {
+  const stages = Array.from(stageStory.querySelectorAll('.stage'));
+  const frames = Array.from(stageStory.querySelectorAll('.stage-frame'));
+  const jumps = Array.from(stageStory.querySelectorAll('.stage-transport a'));
+  const position = stageStory.querySelector('[data-stage-position]');
+  const desktop = matchMedia('(min-width:781px)');
+  let activeStage = -1;
+  let pendingFrame = 0;
+
+  function displayStage(index) {
+    if (activeStage === index) return;
+    activeStage = index;
+    frames.forEach((frame, i) => { frame.hidden = i !== index; });
+    [jumps, stages].forEach(items => items.forEach((item, i) => {
+      if (i === index) item.setAttribute('aria-current','step');
+      else item.removeAttribute('aria-current');
+    }));
+    position.textContent = String(index + 1).padStart(2, '0') + ' / ' + String(stages.length).padStart(2, '0');
+  }
+
+  function readStage() {
+    pendingFrame = 0;
+    const readingLine = innerHeight * 0.43;
+    let index = 0;
+    stages.forEach((stage, i) => {
+      if (stage.getBoundingClientRect().top <= readingLine) index = i;
+    });
+    displayStage(index);
+  }
+
+  function scheduleRead() {
+    if (desktop.matches && !pendingFrame) pendingFrame = requestAnimationFrame(readStage);
+  }
+  stageStory.setAttribute('data-enhanced','');
+  window.addEventListener('scroll', scheduleRead, {passive:true});
+  window.addEventListener('resize', scheduleRead);
+  window.addEventListener('pageshow', scheduleRead);
+  scheduleRead();
+}
